@@ -10,9 +10,10 @@ Course: CS 532
 Description
 -----------
 This program examines the regular files in a directory. It creates one child
-process for each matching file. Each child prints the file name, size, and
-owner. For files whose names end in ".txt", the child also counts and prints
-the number of whitespace-separated words.
+process for each matching file. Each child prints the file name and size. For
+files whose names end in ".txt", the child also counts and prints the number
+of whitespace-separated words. When the -u option is used, the owner is also
+displayed.
 
 The CS 532 ownership option filters the files by username:
 
@@ -93,9 +94,9 @@ Command:
 
 Actual output (line order may vary because children run concurrently):
 
-    File: empty.txt | Size: 0 bytes | Words: 0 | Owner: bernie
-    File: sample.txt | Size: 2068 bytes | Words: 298 | Owner: bernie
-    File: data.bin | Size: 183 bytes | Owner: bernie
+    File: empty.txt | Size: 0 bytes | Words: 0
+    File: sample.txt | Size: 2068 bytes | Words: 298
+    File: data.bin | Size: 183 bytes
 
 The subdirectory did not appear, the empty file contained zero words, and the
 non-.txt file did not include a word count. Exit status: 0.

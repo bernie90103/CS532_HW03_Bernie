@@ -107,10 +107,11 @@ static int count_words(const char *path, unsigned long long *word_count)
 }
 
 /* Perform and print all work assigned to one child process. */
-static int process_file(const char *path, const char *file_name)
+static int process_file(const char *path, const char *file_name,
+                        bool display_owner)
 {
     struct stat file_status;
-    struct passwd *owner;
+    struct passwd *owner = NULL;
 
     if (stat(path, &file_status) == -1) {
         fprintf(stderr, "Error: Cannot access '%s': %s\n", path,
@@ -118,10 +119,13 @@ static int process_file(const char *path, const char *file_name)
         return EXIT_FAILURE;
     }
 
-    owner = getpwuid(file_status.st_uid);
-    if (owner == NULL) {
-        fprintf(stderr, "Error: Cannot determine the owner of '%s'.\n", path);
-        return EXIT_FAILURE;
+    if (display_owner) {
+        owner = getpwuid(file_status.st_uid);
+        if (owner == NULL) {
+            fprintf(stderr, "Error: Cannot determine the owner of '%s'.\n",
+                    path);
+            return EXIT_FAILURE;
+        }
     }
 
     if (is_text_file(file_name)) {
@@ -133,12 +137,20 @@ static int process_file(const char *path, const char *file_name)
             return EXIT_FAILURE;
         }
 
-        printf("File: %s | Size: %lld bytes | Words: %llu | Owner: %s\n",
-               file_name, (long long)file_status.st_size, words,
-               owner->pw_name);
-    } else {
+        if (display_owner) {
+            printf("File: %s | Size: %lld bytes | Words: %llu | Owner: %s\n",
+                   file_name, (long long)file_status.st_size, words,
+                   owner->pw_name);
+        } else {
+            printf("File: %s | Size: %lld bytes | Words: %llu\n", file_name,
+                   (long long)file_status.st_size, words);
+        }
+    } else if (display_owner) {
         printf("File: %s | Size: %lld bytes | Owner: %s\n", file_name,
                (long long)file_status.st_size, owner->pw_name);
+    } else {
+        printf("File: %s | Size: %lld bytes\n", file_name,
+               (long long)file_status.st_size);
     }
 
     return EXIT_SUCCESS;
@@ -240,7 +252,8 @@ int main(int argc, char *argv[])
         if (child_pid == 0) {
             int child_result;
 
-            child_result = process_file(path, entry->d_name);
+            child_result = process_file(path, entry->d_name,
+                                        requested_user != NULL);
             /* Keep entry->d_name valid until the child finishes using it. */
             closedir(directory);
             free(path);
