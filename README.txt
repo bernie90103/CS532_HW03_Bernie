@@ -61,13 +61,94 @@ Implementation Notes
 
 Testing
 -------
-The program was tested with:
+The following tests were actually run on July 15, 2026. The test directory was
+"/tmp/hw3_test_pchen2" and contained:
 
-* A directory containing text files, non-text files, and a subdirectory.
-* Empty text files and files containing spaces, tabs, and newlines.
-* The -u option using the current username and an unknown username.
-* A nonexistent directory and missing command-line arguments.
-* Compilation with all warnings enabled by the supplied Makefile.
+    sample.txt   2068 bytes, 298 words
+    empty.txt       0 bytes,   0 words
+    data.bin      183 bytes
+    nested/                 (subdirectory)
+
+All three files were owned by user "bernie". The nested subdirectory was
+included to verify that directories are ignored.
+
+Test 1 - Compilation with warnings enabled
+
+Command:
+
+    make clean all
+
+Actual result:
+
+    rm -f hw3
+    gcc -std=c11 -Wall -Wextra -Wpedantic -O2 -o hw3 hw3.c
+
+The program compiled successfully with no warnings.
+
+Test 2 - Normal directory processing
+
+Command:
+
+    ./hw3 /tmp/hw3_test_pchen2
+
+Actual output (line order may vary because children run concurrently):
+
+    File: empty.txt | Size: 0 bytes | Words: 0 | Owner: bernie
+    File: sample.txt | Size: 2068 bytes | Words: 298 | Owner: bernie
+    File: data.bin | Size: 183 bytes | Owner: bernie
+
+The subdirectory did not appear, the empty file contained zero words, and the
+non-.txt file did not include a word count. Exit status: 0.
+
+Test 3 - CS 532 owner filtering
+
+Command:
+
+    ./hw3 -u bernie /tmp/hw3_test_pchen2
+
+Actual output:
+
+    File: empty.txt | Size: 0 bytes | Words: 0 | Owner: bernie
+    File: sample.txt | Size: 2068 bytes | Words: 298 | Owner: bernie
+    File: data.bin | Size: 183 bytes | Owner: bernie
+
+Only files owned by "bernie" were displayed. Exit status: 0.
+
+Test 4 - Missing command-line argument
+
+Command:
+
+    ./hw3
+
+Actual error output:
+
+    Usage: ./hw3 [-u username] <directory_name>
+
+Exit status: 1.
+
+Test 5 - Unknown username
+
+Command:
+
+    ./hw3 -u __no_such_hw3_user__ .
+
+Actual error output:
+
+    Error: User '__no_such_hw3_user__' was not found.
+
+Exit status: 1.
+
+Test 6 - Nonexistent directory
+
+Command:
+
+    ./hw3 /path/does/not/exist
+
+Actual error output:
+
+    Error: Cannot open directory '/path/does/not/exist': No such file or directory
+
+Exit status: 1.
 
 Known Issues
 ------------
